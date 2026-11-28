@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../models/alarm_model.dart';
@@ -29,7 +30,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
     final a = widget.existingAlarm;
     _timeCtrl = TextEditingController(text: a?.time ?? '08:00');
     _labelCtrl = TextEditingController(text: a?.label ?? 'Mon alarme');
-    _soundCtrl = TextEditingController(text: a?.sound ?? 'Sonneries/Flute.mp3');
+    _soundCtrl = TextEditingController(text: a?.sound ?? '');
     _type = a?.type ?? 'Standard';
     _duration = a?.duration ?? 'Arrêt après 20 sec';
     _once = a?.once ?? true;
@@ -44,10 +45,25 @@ class _AlarmDialogState extends State<AlarmDialog> {
     super.dispose();
   }
 
+  String? _defaultSonneriesDirectory() {
+    final candidates = [
+      '${Directory.current.path}${Platform.pathSeparator}Sonneries',
+      '${File(Platform.resolvedExecutable).parent.path}${Platform.pathSeparator}Sonneries',
+      '/home/danielmint22/Documents/Projets Programmation/Python/HTo-Win/Sonneries',
+    ];
+    for (final dirPath in candidates) {
+      if (Directory(dirPath).existsSync()) {
+        return dirPath;
+      }
+    }
+    return null;
+  }
+
   Future<void> _pickAudioFile() async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['mp3', 'wav', 'ogg'],
+      initialDirectory: _defaultSonneriesDirectory(),
     );
     if (result != null && result.isNotEmpty && result.single.path != null) {
       setState(() {
@@ -122,10 +138,10 @@ class _AlarmDialogState extends State<AlarmDialog> {
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: _navy,
-                      surfaceTintColor: Colors.transparent,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      foregroundColor: WidgetStateProperty.all(_navy),
+                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
                     ),
                     onPressed: () => setState(() => _type = _type == 'Standard' ? 'To' : 'Standard'),
                     child: Padding(
@@ -152,7 +168,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
                     child: TextField(
                       controller: _soundCtrl,
                       decoration: const InputDecoration(
-                        labelText: 'Fichier Sonnerie (.mp3)',
+                        labelText: 'Fichier Sonnerie (.mp3, .wav, .ogg)',
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(),
@@ -161,10 +177,10 @@ class _AlarmDialogState extends State<AlarmDialog> {
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: _navy,
-                      surfaceTintColor: Colors.transparent,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                      foregroundColor: WidgetStateProperty.all(_navy),
+                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
                     ),
                     onPressed: _pickAudioFile,
                     child: const Padding(
@@ -176,10 +192,10 @@ class _AlarmDialogState extends State<AlarmDialog> {
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: _navy,
-                  surfaceTintColor: Colors.transparent,
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.all(Colors.white),
+                  foregroundColor: WidgetStateProperty.all(_navy),
+                  surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
                 ),
                 onPressed: () => setState(() {
                   _duration = _duration == 'Arrêt après 20 sec'
@@ -240,10 +256,10 @@ class _AlarmDialogState extends State<AlarmDialog> {
           child: const Text('Annuler', style: TextStyle(color: _navy, fontWeight: FontWeight.bold)),
         ),
         ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _navy,
-            foregroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.all(_navy),
+            foregroundColor: WidgetStateProperty.all(Colors.white),
+            surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
           ),
           onPressed: _submit,
           child: Text(isEdit ? 'Enregistrer' : 'OK'),

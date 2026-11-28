@@ -2,7 +2,7 @@ class AlarmModel {
   final String id;
   final String time; // Format "HH:MM"
   final String label;
-  final String sound; // Chemin asset ("Sonneries/Flute.mp3") ou chemin fichier local
+  final String sound; // Chemin asset ("Sonneries/Cloche W.wav") ou chemin fichier local
   final String duration; // "Arrêt après 20 sec" ou "Sonnerie continue"
   final bool once;
   bool active;
@@ -49,7 +49,7 @@ class AlarmModel {
       id: json['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
       time: json['time'] ?? '08:00',
       label: json['label'] ?? 'Mon alarme',
-      sound: json['sound'] ?? 'Sonneries/Flute.mp3',
+      sound: json['sound'] ?? '',
       duration: json['duration'] ?? 'Arrêt après 20 sec',
       once: json['once'] ?? true,
       active: json['active'] ?? true,
