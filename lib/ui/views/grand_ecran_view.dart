@@ -84,13 +84,18 @@ class GrandEcranView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: mintAccent,
-                      foregroundColor: bgDark,
-                      surfaceTintColor: Colors.transparent,
-                      elevation: 2,
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(mintAccent),
+                      foregroundColor: WidgetStateProperty.all(bgDark),
+                      iconColor: WidgetStateProperty.all(bgDark),
+                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+                      elevation: WidgetStateProperty.all(2),
+                      padding: WidgetStateProperty.all(
+                        const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                      ),
+                      textStyle: WidgetStateProperty.all(
+                        const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
                     ),
                     onPressed: onOpenSettings,
                     icon: const Icon(Icons.settings),

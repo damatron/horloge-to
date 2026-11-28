@@ -66,20 +66,20 @@ class ParametresView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: _navy,
-                          surfaceTintColor: Colors.transparent,
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(Colors.white),
+                          foregroundColor: WidgetStateProperty.all(_navy),
+                          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
                         ),
                         onPressed: onAddAlarm,
                         child: const Text('+', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _navy,
-                          foregroundColor: Colors.white,
-                          surfaceTintColor: Colors.transparent,
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(_navy),
+                          foregroundColor: WidgetStateProperty.all(Colors.white),
+                          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
                         ),
                         onPressed: onBackToGrandEcran,
                         child: const Text('Grand Écran', style: TextStyle(fontWeight: FontWeight.bold)),
