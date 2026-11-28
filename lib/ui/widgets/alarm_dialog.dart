@@ -46,29 +46,36 @@ class _AlarmDialogState extends State<AlarmDialog> {
   }
 
   String? _defaultSonneriesDirectory() {
-    final candidates = [
-      '${Directory.current.path}${Platform.pathSeparator}Sonneries',
-      '${File(Platform.resolvedExecutable).parent.path}${Platform.pathSeparator}Sonneries',
-      '/home/danielmint22/Documents/Projets Programmation/Python/HTo-Win/Sonneries',
-    ];
-    for (final dirPath in candidates) {
-      if (Directory(dirPath).existsSync()) {
-        return dirPath;
-      }
+    final exeDir = File(Platform.resolvedExecutable).parent.path;
+    final dir = Directory('$exeDir${Platform.pathSeparator}Sonneries');
+    if (dir.existsSync()) {
+      return dir.path;
     }
     return null;
   }
 
   Future<void> _pickAudioFile() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['mp3', 'wav', 'ogg'],
-      initialDirectory: _defaultSonneriesDirectory(),
-    );
-    if (result != null && result.isNotEmpty && result.single.path != null) {
-      setState(() {
-        _soundCtrl.text = result.single.path!;
-      });
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['mp3', 'wav', 'ogg'],
+        initialDirectory: _defaultSonneriesDirectory(),
+      );
+      if (result != null && result.isNotEmpty && result.single.path != null) {
+        setState(() {
+          _soundCtrl.text = result.single.path!;
+        });
+      }
+    } catch (_) {
+      final result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['mp3', 'wav', 'ogg'],
+      );
+      if (result != null && result.isNotEmpty && result.single.path != null) {
+        setState(() {
+          _soundCtrl.text = result.single.path!;
+        });
+      }
     }
   }
 
@@ -100,23 +107,30 @@ class _AlarmDialogState extends State<AlarmDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.existingAlarm != null;
 
-    return AlertDialog(
+    return Dialog(
       backgroundColor: _cream,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: _navy, width: 1.5),
+        side: const BorderSide(color: _navy, width: 2),
       ),
-      title: Text(
-        isEdit ? "Éditer l'alarme" : "Programmer une alarme",
-        style: const TextStyle(color: _navy, fontWeight: FontWeight.bold),
-      ),
-      content: SizedBox(
-        width: 520,
+      child: Container(
+        width: 540,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _cream,
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: SingleChildScrollView(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                isEdit ? "Éditer l'alarme" : "Programmer une alarme",
+                style: const TextStyle(color: _navy, fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
               const Text(
                 "⚠ ATTENTION : Ne pas utiliser le mode 'Type: To' pour les rendez-vous synchronisés.",
                 style: TextStyle(color: Color(0xFFD90000), fontSize: 12, fontWeight: FontWeight.bold),
@@ -128,6 +142,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
                     child: TextField(
                       controller: _timeCtrl,
                       textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
                       decoration: const InputDecoration(
                         labelText: 'Heure (HH:MM)',
                         filled: true,
@@ -154,6 +169,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
               const SizedBox(height: 12),
               TextField(
                 controller: _labelCtrl,
+                style: const TextStyle(color: Colors.black),
                 decoration: const InputDecoration(
                   labelText: 'Description / Nom',
                   filled: true,
@@ -167,6 +183,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
                   Expanded(
                     child: TextField(
                       controller: _soundCtrl,
+                      style: const TextStyle(color: Colors.black),
                       decoration: const InputDecoration(
                         labelText: 'Fichier Sonnerie (.mp3, .wav, .ogg)',
                         filled: true,
@@ -246,25 +263,30 @@ class _AlarmDialogState extends State<AlarmDialog> {
                   );
                 }).toList(),
               ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Annuler', style: TextStyle(color: _navy, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(_navy),
+                      foregroundColor: WidgetStateProperty.all(Colors.white),
+                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+                    ),
+                    onPressed: _submit,
+                    child: Text(isEdit ? 'Enregistrer' : 'OK'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annuler', style: TextStyle(color: _navy, fontWeight: FontWeight.bold)),
-        ),
-        ElevatedButton(
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.all(_navy),
-            foregroundColor: WidgetStateProperty.all(Colors.white),
-            surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
-          ),
-          onPressed: _submit,
-          child: Text(isEdit ? 'Enregistrer' : 'OK'),
-        ),
-      ],
     );
   }
 }
