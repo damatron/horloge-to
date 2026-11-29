@@ -16,6 +16,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
   late TextEditingController _timeCtrl;
   late TextEditingController _labelCtrl;
   late TextEditingController _soundCtrl;
+  late FocusNode _timeFocus;
   late String _type;
   late String _duration;
   late bool _once;
@@ -31,6 +32,15 @@ class _AlarmDialogState extends State<AlarmDialog> {
     _timeCtrl = TextEditingController(text: a?.time ?? '08:00');
     _labelCtrl = TextEditingController(text: a?.label ?? 'Mon alarme');
     _soundCtrl = TextEditingController(text: a?.sound ?? '');
+    _timeFocus = FocusNode()
+      ..addListener(() {
+        if (_timeFocus.hasFocus) {
+          _timeCtrl.selection = TextSelection(
+            baseOffset: 0,
+            extentOffset: _timeCtrl.text.length,
+          );
+        }
+      });
     _type = a?.type ?? 'Standard';
     _duration = a?.duration ?? 'Arrêt après 20 sec';
     _once = a?.once ?? true;
@@ -39,6 +49,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
 
   @override
   void dispose() {
+    _timeFocus.dispose();
     _timeCtrl.dispose();
     _labelCtrl.dispose();
     _soundCtrl.dispose();
@@ -61,9 +72,9 @@ class _AlarmDialogState extends State<AlarmDialog> {
         allowedExtensions: ['mp3', 'wav', 'ogg'],
         initialDirectory: _defaultSonneriesDirectory(),
       );
-      if (result != null && result.isNotEmpty && result.single.path != null) {
+      if (result != null && result.isNotEmpty) {
         setState(() {
-          _soundCtrl.text = result.single.path!;
+          _soundCtrl.text = result.single.path;
         });
       }
     } catch (_) {
@@ -71,9 +82,9 @@ class _AlarmDialogState extends State<AlarmDialog> {
         type: FileType.custom,
         allowedExtensions: ['mp3', 'wav', 'ogg'],
       );
-      if (result != null && result.isNotEmpty && result.single.path != null) {
+      if (result != null && result.isNotEmpty) {
         setState(() {
-          _soundCtrl.text = result.single.path!;
+          _soundCtrl.text = result.single.path;
         });
       }
     }
@@ -141,13 +152,22 @@ class _AlarmDialogState extends State<AlarmDialog> {
                   Expanded(
                     child: TextField(
                       controller: _timeCtrl,
+                      focusNode: _timeFocus,
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Heure (HH:MM)',
                         filled: true,
                         fillColor: Colors.white,
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.clear, color: _navy),
+                          tooltip: 'Effacer l\'heure',
+                          onPressed: () {
+                            _timeCtrl.clear();
+                            _timeFocus.requestFocus();
+                          },
+                        ),
                       ),
                     ),
                   ),
