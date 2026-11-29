@@ -72,9 +72,10 @@ class _AlarmDialogState extends State<AlarmDialog> {
         allowedExtensions: ['mp3', 'wav', 'ogg'],
         initialDirectory: _defaultSonneriesDirectory(),
       );
-      if (result != null && result.isNotEmpty) {
+      final path = result?.single.path;
+      if (path != null) {
         setState(() {
-          _soundCtrl.text = result.single.path;
+          _soundCtrl.text = path;
         });
       }
     } catch (_) {
@@ -82,14 +83,14 @@ class _AlarmDialogState extends State<AlarmDialog> {
         type: FileType.custom,
         allowedExtensions: ['mp3', 'wav', 'ogg'],
       );
-      if (result != null && result.isNotEmpty) {
+      final path = result?.single.path;
+      if (path != null) {
         setState(() {
-          _soundCtrl.text = result.single.path;
+          _soundCtrl.text = path;
         });
       }
     }
   }
-
   void _submit() {
     final rawTime = _timeCtrl.text.trim();
     final validFormat = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$').hasMatch(rawTime);
