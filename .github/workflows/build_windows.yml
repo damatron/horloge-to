@@ -1,6 +1,6 @@
 cd "/home/danielmint22/Documents/Projets Programmation/Python/HTo-Win"
-cat << 'EOF' > .github/workflows/build_windows.yml
-name: Build Windows EXE
+python3 - << 'EOF'
+content = """name: Build Windows EXE
 
 on:
   workflow_dispatch:
@@ -21,10 +21,13 @@ jobs:
         shell: pwsh
         run: |
           if (Test-Path "Sonneries") {
-            Copy-Item -Path "Sonneries" -Destination "build\windows\x64\runner\Release\Sonneries" -Recurse -Force
+            Copy-Item -Path "Sonneries" -Destination "build\\windows\\x64\\runner\\Release\\Sonneries" -Recurse -Force
           }
       - uses: actions/upload-artifact@v4
         with:
           name: Horloge-To-Windows
           path: build/windows/x64/runner/Release/
+"""
+with open(".github/workflows/build_windows.yml", "w", encoding="utf-8", newline="\n") as f:
+    f.write(content.lstrip("\n"))
 EOF
