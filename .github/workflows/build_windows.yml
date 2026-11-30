@@ -1,3 +1,5 @@
+cd "/home/danielmint22/Documents/Projets Programmation/Python/HTo-Win"
+cat << 'EOF' > .github/workflows/build_windows.yml
 name: Build Windows EXE
 
 on:
@@ -15,7 +17,8 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: flutter build windows --release
-- name: Copy Sonneries folder to Release
+      - name: Copy Sonneries folder to Release
+        shell: pwsh
         run: |
           if (Test-Path "Sonneries") {
             Copy-Item -Path "Sonneries" -Destination "build\windows\x64\runner\Release\Sonneries" -Recurse -Force
@@ -24,3 +27,4 @@ jobs:
         with:
           name: Horloge-To-Windows
           path: build/windows/x64/runner/Release/
+EOF
