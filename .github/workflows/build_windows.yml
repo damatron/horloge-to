@@ -15,6 +15,11 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: flutter build windows --release
+- name: Copy Sonneries folder to Release
+        run: |
+          if (Test-Path "Sonneries") {
+            Copy-Item -Path "Sonneries" -Destination "build\windows\x64\runner\Release\Sonneries" -Recurse -Force
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: Horloge-To-Windows

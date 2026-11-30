@@ -1,11 +1,63 @@
+cd "/home/danielmint22/Documents/Projets Programmation/Python/HTo-Win"
+cat << 'EOF' > lib/services/audio_service.dart
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
+
+typedef _PlaySoundC = Int32 Function(Pointer<Uint16> pszSound, IntPtr hmod, Uint32 fdwSound);
+typedef _PlaySoundDart = int Function(Pointer<Uint16> pszSound, int hmod, int fdwSound);
 
 class AudioService {
   final AudioPlayer _player = AudioPlayer();
   Timer? _stopTimer;
-  Process? _fallbackProcess;
+  Pointer<Uint16>? _nativeSoundPtr;
+
+  static const int _sndAsync = 0x0001;
+  static const int _sndNodefault = 0x0002;
+  static const int _sndLoop = 0x0008;
+  static const int _sndFilename = 0x00020000;
+
+  Pointer<Uint16> _toUtf16(String str) {
+    final units = str.codeUnits;
+    final ptr = calloc<Uint16>(units.length + 1);
+    for (var i = 0; i < units.length; i++) {
+      ptr[i] = units[i];
+    }
+    ptr[units.length] = 0;
+    return ptr;
+  }
+
+  void _freeNativePtr() {
+    if (_nativeSoundPtr != null) {
+      calloc.free(_nativeSoundPtr!);
+      _nativeSoundPtr = null;
+    }
+  }
+
+  bool _playWinmm(String filePath) {
+    if (!Platform.isWindows) return false;
+    try {
+      final winmm = DynamicLibrary.open('winmm.dll');
+      final playSound = winmm.lookupFunction<_PlaySoundC, _PlaySoundDart>('PlaySoundW');
+      _freeNativePtr();
+      _nativeSoundPtr = _toUtf16(filePath);
+      final res = playSound(_nativeSoundPtr!, 0, _sndFilename | _sndAsync | _sndLoop | _sndNodefault);
+      return res != 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _stopWinmm() {
+    if (!Platform.isWindows) return;
+    try {
+      final winmm = DynamicLibrary.open('winmm.dll');
+      final playSound = winmm.lookupFunction<_PlaySoundC, _PlaySoundDart>('PlaySoundW');
+      playSound(nullptr, 0, 0);
+    } catch (_) {}
+    _freeNativePtr();
+  }
 
   String? _resolveDefaultSoundFile() {
     final candidates = [
@@ -26,32 +78,11 @@ class AudioService {
     if (Platform.isWindows && trimmed.startsWith('/')) {
       return 'Z:${trimmed.replaceAll('/', '\\')}';
     }
-    if (Platform.isWindows) {
-      return trimmed.replaceAll('/', '\\');
-    }
-    return trimmed;
-  }
-
-  Future<void> _playFallbackWindowsSound(String filePath) async {
-    if (!Platform.isWindows) return;
-    final winPath = _toWindowsPath(filePath);
-    try {
-      final escaped = winPath.replaceAll("'", "''");
-      _fallbackProcess = await Process.start(
-        'powershell',
-        [
-          '-NoProfile',
-          '-Command',
-          "\$p = New-Object System.Media.SoundPlayer '$escaped'; \$p.PlaySync();",
-        ],
-        mode: ProcessStartMode.detached,
-      );
-    } catch (_) {}
+    return Platform.isWindows ? trimmed.replaceAll('/', '\\') : trimmed;
   }
 
   Future<void> playAlarm(String soundPath, String durationMode) async {
     await stop();
-    await _player.setReleaseMode(ReleaseMode.loop);
 
     final chosenPath = (soundPath.trim().isNotEmpty && File(soundPath.trim()).existsSync())
         ? File(soundPath.trim()).absolute.path
@@ -59,23 +90,22 @@ class AudioService {
 
     var played = false;
 
-    try {
-      if (chosenPath != null) {
-        await _player.play(DeviceFileSource(chosenPath));
-        played = true;
-      } else {
-        final assetName = soundPath.trim().startsWith('Sonneries/')
-            ? soundPath.trim()
-            : 'Sonneries/Cloche W.wav';
-        await _player.play(AssetSource(assetName));
-        played = true;
-      }
-    } catch (_) {
-      played = false;
+    if (Platform.isWindows && chosenPath != null) {
+      played = _playWinmm(_toWindowsPath(chosenPath));
     }
 
-    if (!played && chosenPath != null) {
-      await _playFallbackWindowsSound(chosenPath);
+    if (!played) {
+      await _player.setReleaseMode(ReleaseMode.loop);
+      try {
+        if (chosenPath != null) {
+          await _player.play(DeviceFileSource(chosenPath));
+        } else {
+          final assetName = soundPath.trim().startsWith('Sonneries/')
+              ? soundPath.trim()
+              : 'Sonneries/Cloche W.wav';
+          await _player.play(AssetSource(assetName));
+        }
+      } catch (_) {}
     }
 
     if (durationMode == 'Arrêt après 20 sec') {
@@ -88,18 +118,34 @@ class AudioService {
   Future<void> stop() async {
     _stopTimer?.cancel();
     _stopTimer = null;
+    _stopWinmm();
     try {
       await _player.stop();
     } catch (_) {}
-    try {
-      _fallbackProcess?.kill();
-    } catch (_) {}
-    _fallbackProcess = null;
   }
 
   void dispose() {
     _stopTimer?.cancel();
-    _fallbackProcess?.kill();
+    _stopWinmm();
     _player.dispose();
   }
 }
+
+final calloc = _CallocAllocator();
+
+class _CallocAllocator implements Allocator {
+  final _msvcrt = DynamicLibrary.open('msvcrt.dll');
+  late final _calloc = _msvcrt.lookupFunction<Pointer<Void> Function(IntPtr, IntPtr), Pointer<Void> Function(int, int)>('calloc');
+  late final _free = _msvcrt.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>('free');
+
+  @override
+  Pointer<T> allocate<T extends NativeType>(int byteCount, {int? alignment}) {
+    return _calloc(byteCount, 1).cast<T>();
+  }
+
+  @override
+  void free(Pointer pointer) {
+    _free(pointer.cast<Void>());
+  }
+}
+EOF
