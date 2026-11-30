@@ -1,5 +1,3 @@
-cd "/home/danielmint22/Documents/Projets Programmation/Python/HTo-Win"
-cat << 'EOF' > lib/services/audio_service.dart
 import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
@@ -148,4 +146,3 @@ class _CallocAllocator implements Allocator {
     _free(pointer.cast<Void>());
   }
 }
-EOF
