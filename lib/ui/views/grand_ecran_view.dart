@@ -14,96 +14,114 @@ class GrandEcranView extends StatelessWidget {
     required this.onOpenSettings,
   });
 
+  static const Color _bgColor = Color(0xFF181A18);
+  static const Color _accentGreen = Color(0xFF00E68A);
+  static const Color _buttonTextColor = Color(0xFF061812);
+  static const Color _labelColor = Color(0xFFD0D4D0);
+  static const Color _mutedColor = Color(0xFF7D827D);
+
   @override
   Widget build(BuildContext context) {
-    const bgDark = Color(0xFF1E1E1E);
-    const mintAccent = Color(0xFF00FFAA);
-
     return Scaffold(
-      backgroundColor: bgDark,
+      backgroundColor: _bgColor,
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 24),
-                  child: Text(
-                    'HORLOGE À TEMPS ORGANIQUE (TO)',
-                    textAlign: TextAlign.center,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'HORLOGE À TEMPS ORGANIQUE (TO)',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _accentGreen,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Heure To :',
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: mintAccent,
-                      letterSpacing: 1.2,
+                      color: _labelColor,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    toTimeStr,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 78,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: 'monospace',
+                      fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
+                      letterSpacing: 6,
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+                  const Text(
+                    'Heure Standard Système :',
+                    style: TextStyle(
+                      color: _labelColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    stdTimeStr,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: _accentGreen,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'monospace',
+                      fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
+                      letterSpacing: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    'Jour de l\'année : $dayOfYear',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: _mutedColor,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 44,
+                child: FilledButton.icon(
+                  onPressed: onOpenSettings,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _accentGreen,
+                    foregroundColor: _buttonTextColor,
+                    disabledBackgroundColor: _accentGreen,
+                    disabledForegroundColor: _buttonTextColor,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                  icon: const Icon(Icons.settings, size: 18),
+                  label: const Text(
+                    'Paramètres Solaires & Alarmes',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                Column(
-                  children: [
-                    const Text(
-                      'Heure To :',
-                      style: TextStyle(fontSize: 16, color: Color(0xFFCCCCCC)),
-                    ),
-                    const SizedBox(height: 8),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        toTimeStr,
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 84,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    const Text(
-                      'Heure Standard Système :',
-                      style: TextStyle(fontSize: 15, color: Color(0xFFCCCCCC)),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      stdTimeStr,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 32,
-                        color: mintAccent,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      "Jour de l'année : $dayOfYear",
-                      style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: ElevatedButton.icon(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(mintAccent),
-                      foregroundColor: WidgetStateProperty.all(bgDark),
-                      iconColor: WidgetStateProperty.all(bgDark),
-                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
-                      elevation: WidgetStateProperty.all(2),
-                      padding: WidgetStateProperty.all(
-                        const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                      ),
-                      textStyle: WidgetStateProperty.all(
-                        const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    onPressed: onOpenSettings,
-                    icon: const Icon(Icons.settings),
-                    label: const Text('Paramètres Solaires & Alarmes'),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
