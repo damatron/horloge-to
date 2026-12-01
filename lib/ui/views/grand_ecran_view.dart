@@ -104,33 +104,33 @@ class GrandEcranView extends StatelessWidget {
                     ),
                   ],
                 ),
-                Material(
-                  color: _accentGreen,
-                  borderRadius: BorderRadius.circular(24),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onOpenSettings,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 11),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.settings,
-                            size: 18,
+                GestureDetector(
+                  onTap: onOpenSettings,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: _accentGreen,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: _accentGreen, width: 1.5),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.settings,
+                          size: 18,
+                          color: _buttonTextColor,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Paramètres Solaires & Alarmes',
+                          style: TextStyle(
                             color: _buttonTextColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
-                          SizedBox(width: 8),
-                          Text(
-                            'Paramètres Solaires & Alarmes',
-                            style: TextStyle(
-                              color: _buttonTextColor,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
