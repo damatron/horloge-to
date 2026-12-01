@@ -25,103 +25,117 @@ class GrandEcranView extends StatelessWidget {
     return Scaffold(
       backgroundColor: _bgColor,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'HORLOGE À TEMPS ORGANIQUE (TO)',
-                textAlign: TextAlign.center,
-                style: TextStyle(
+        child: SizedBox(
+          width: double.infinity,
+          height: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Text(
+                  'HORLOGE À TEMPS ORGANIQUE (TO)',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _accentGreen,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Heure To :',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _labelColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      toTimeStr,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 78,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: 'monospace',
+                        fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
+                        letterSpacing: 6,
+                      ),
+                    ),
+                    const SizedBox(height: 36),
+                    const Text(
+                      'Heure Standard Système :',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _labelColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      stdTimeStr,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: _accentGreen,
+                        fontSize: 36,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: 'monospace',
+                        fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
+                        letterSpacing: 4,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Text(
+                      'Jour de l\'année : $dayOfYear',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: _mutedColor,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+                Material(
                   color: _accentGreen,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Heure To :',
-                    style: TextStyle(
-                      color: _labelColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    toTimeStr,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 78,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: 'monospace',
-                      fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
-                      letterSpacing: 6,
-                    ),
-                  ),
-                  const SizedBox(height: 36),
-                  const Text(
-                    'Heure Standard Système :',
-                    style: TextStyle(
-                      color: _labelColor,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    stdTimeStr,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _accentGreen,
-                      fontSize: 36,
-                      fontWeight: FontWeight.w400,
-                      fontFamily: 'monospace',
-                      fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
-                      letterSpacing: 4,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    'Jour de l\'année : $dayOfYear',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: _mutedColor,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 44,
-                child: FilledButton.icon(
-                  onPressed: onOpenSettings,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _accentGreen,
-                    foregroundColor: _buttonTextColor,
-                    disabledBackgroundColor: _accentGreen,
-                    disabledForegroundColor: _buttonTextColor,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                  icon: const Icon(Icons.settings, size: 18),
-                  label: const Text(
-                    'Paramètres Solaires & Alarmes',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                  borderRadius: BorderRadius.circular(24),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onOpenSettings,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.settings,
+                            size: 18,
+                            color: _buttonTextColor,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Paramètres Solaires & Alarmes',
+                            style: TextStyle(
+                              color: _buttonTextColor,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
