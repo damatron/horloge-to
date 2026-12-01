@@ -19,12 +19,41 @@ class HorlogeOrganiqueRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const accentGreen = Color(0xFF00E68A);
+    const darkBg = Color(0xFF181A18);
+
     return MaterialApp(
       title: 'Horloge à Temps Organique (To)',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
+      themeMode: ThemeMode.dark,
+      darkTheme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF002266),
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: darkBg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: accentGreen,
+          brightness: Brightness.dark,
+          primary: accentGreen,
+          onPrimary: const Color(0xFF061812),
+          surface: darkBg,
+          onSurface: Colors.white,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: accentGreen,
+            foregroundColor: const Color(0xFF061812),
+            disabledBackgroundColor: accentGreen.withValues(alpha: 0.45),
+            disabledForegroundColor: const Color(0xFF061812),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accentGreen,
+            foregroundColor: const Color(0xFF061812),
+            disabledBackgroundColor: accentGreen.withValues(alpha: 0.45),
+            disabledForegroundColor: const Color(0xFF061812),
+          ),
+        ),
       ),
       home: const HorlogeHomePage(),
     );
