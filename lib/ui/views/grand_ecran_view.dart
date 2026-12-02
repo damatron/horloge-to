@@ -16,7 +16,6 @@ class GrandEcranView extends StatelessWidget {
 
   static const Color _bgColor = Color(0xFF181A18);
   static const Color _accentGreen = Color(0xFF00E68A);
-  static const Color _buttonTextColor = Color(0xFF061812);
   static const Color _labelColor = Color(0xFFD0D4D0);
   static const Color _mutedColor = Color(0xFF7D827D);
 
@@ -104,31 +103,20 @@ class GrandEcranView extends StatelessWidget {
                     ),
                   ],
                 ),
-                GestureDetector(
-                  onTap: onOpenSettings,
-                  child: CustomPaint(
-                    painter: _GreenButtonPainter(color: _accentGreen),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 26, vertical: 12),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.settings,
-                            size: 18,
-                            color: _buttonTextColor,
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            'Paramètres Solaires & Alarmes',
-                            style: TextStyle(
-                              color: _buttonTextColor,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
+                OutlinedButton.icon(
+                  onPressed: onOpenSettings,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _accentGreen,
+                    side: const BorderSide(color: _accentGreen, width: 1.8),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+                  ),
+                  icon: const Icon(Icons.settings, size: 18, color: _accentGreen),
+                  label: const Text(
+                    'Paramètres Solaires & Alarmes',
+                    style: TextStyle(
+                      color: _accentGreen,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -138,24 +126,5 @@ class GrandEcranView extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _GreenButtonPainter extends CustomPainter {
-  final Color color;
-
-  const _GreenButtonPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    canvas.drawRect(Offset.zero & size, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GreenButtonPainter oldDelegate) {
-    return oldDelegate.color != color;
   }
 }
