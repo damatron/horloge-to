@@ -106,8 +106,8 @@ class GrandEcranView extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: onOpenSettings,
-                  child: ColoredBox(
-                    color: _accentGreen,
+                  child: CustomPaint(
+                    painter: _GreenButtonPainter(color: _accentGreen),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 26, vertical: 12),
                       child: Row(
@@ -138,5 +138,24 @@ class GrandEcranView extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _GreenButtonPainter extends CustomPainter {
+  final Color color;
+
+  const _GreenButtonPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawRect(Offset.zero & size, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GreenButtonPainter oldDelegate) {
+    return oldDelegate.color != color;
   }
 }
