@@ -16,6 +16,7 @@ class GrandEcranView extends StatelessWidget {
 
   static const Color _bgColor = Color(0xFF181A18);
   static const Color _accentGreen = Color(0xFF00E68A);
+  static const Color _buttonTextColor = Color(0xFF061812);
   static const Color _labelColor = Color(0xFFD0D4D0);
   static const Color _mutedColor = Color(0xFF7D827D);
 
@@ -105,31 +106,29 @@ class GrandEcranView extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: onOpenSettings,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1F2622),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: _accentGreen, width: 2),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.settings,
-                          size: 18,
-                          color: _accentGreen,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Paramètres Solaires & Alarmes',
-                          style: TextStyle(
-                            color: _accentGreen,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+                  child: ColoredBox(
+                    color: _accentGreen,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 26, vertical: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.settings,
+                            size: 18,
+                            color: _buttonTextColor,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 8),
+                          Text(
+                            'Paramètres Solaires & Alarmes',
+                            style: TextStyle(
+                              color: _buttonTextColor,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
