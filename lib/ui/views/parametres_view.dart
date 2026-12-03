@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../models/alarm_model.dart';
 
 class ParametresView extends StatelessWidget {
@@ -164,58 +165,24 @@ class ParametresView extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: TextField(
+                          child: _TimeConsigneEditor(
+                            label: 'Consigne Lever (HH:MM)',
                             controller: consigneLeverCtrl,
-                            onChanged: (_) => onConsignesChanged(),
-                            style: const TextStyle(
-                              color: _navy,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            decoration: const InputDecoration(
-                              labelText: 'Consigne Lever (HH:MM)',
-                              labelStyle: TextStyle(
-                                color: _subtitleGray,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              isDense: true,
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _darkBorder, width: 2),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _navy, width: 2.5),
-                              ),
-                            ),
+                            onChanged: onConsignesChanged,
+                            navyColor: _navy,
+                            borderColor: _darkBorder,
+                            labelColor: _subtitleGray,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: TextField(
+                          child: _TimeConsigneEditor(
+                            label: 'Consigne Coucher (HH:MM)',
                             controller: consigneCoucherCtrl,
-                            onChanged: (_) => onConsignesChanged(),
-                            style: const TextStyle(
-                              color: _navy,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            decoration: const InputDecoration(
-                              labelText: 'Consigne Coucher (HH:MM)',
-                              labelStyle: TextStyle(
-                                color: _subtitleGray,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              isDense: true,
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _darkBorder, width: 2),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _navy, width: 2.5),
-                              ),
-                            ),
+                            onChanged: onConsignesChanged,
+                            navyColor: _navy,
+                            borderColor: _darkBorder,
+                            labelColor: _subtitleGray,
                           ),
                         ),
                       ],
@@ -321,6 +288,272 @@ class ParametresView extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TimeConsigneEditor extends StatefulWidget {
+  final String label;
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+  final Color navyColor;
+  final Color borderColor;
+  final Color labelColor;
+
+  const _TimeConsigneEditor({
+    required this.label,
+    required this.controller,
+    required this.onChanged,
+    required this.navyColor,
+    required this.borderColor,
+    required this.labelColor,
+  });
+
+  @override
+  State<_TimeConsigneEditor> createState() => _TimeConsigneEditorState();
+}
+
+class _TimeConsigneEditorState extends State<_TimeConsigneEditor> {
+  late final TextEditingController _hourCtrl;
+  late final TextEditingController _minuteCtrl;
+  bool _syncingFromParent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final parts = _parseParts(widget.controller.text);
+    _hourCtrl = TextEditingController(text: _twoDigits(parts.$1));
+    _minuteCtrl = TextEditingController(text: _twoDigits(parts.$2));
+    widget.controller.addListener(_handleParentChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleParentChanged);
+    _hourCtrl.dispose();
+    _minuteCtrl.dispose();
+    super.dispose();
+  }
+
+  (int, int) _parseParts(String raw) {
+    final match = RegExp(r'(\d{1,2})\s*:\s*(\d{1,2})').firstMatch(raw.trim());
+    if (match != null) {
+      final h = (int.tryParse(match.group(1)!) ?? 0).clamp(0, 23);
+      final m = (int.tryParse(match.group(2)!) ?? 0).clamp(0, 59);
+      return (h, m);
+    }
+    return (0, 0);
+  }
+
+  String _twoDigits(int value) => value.toString().padLeft(2, '0');
+
+  void _handleParentChanged() {
+    if (_syncingFromParent) return;
+    final parts = _parseParts(widget.controller.text);
+    final hStr = _twoDigits(parts.$1);
+    final mStr = _twoDigits(parts.$2);
+    if (_hourCtrl.text != hStr) {
+      _hourCtrl.text = hStr;
+    }
+    if (_minuteCtrl.text != mStr) {
+      _minuteCtrl.text = mStr;
+    }
+  }
+
+  void _commitValues(int hour, int minute, {bool formatInputs = false}) {
+    final clampedH = hour.clamp(0, 23);
+    final clampedM = minute.clamp(0, 59);
+    final formatted = '${_twoDigits(clampedH)}:${_twoDigits(clampedM)}';
+
+    if (formatInputs) {
+      _hourCtrl.value = TextEditingValue(
+        text: _twoDigits(clampedH),
+        selection: TextSelection.collapsed(offset: _twoDigits(clampedH).length),
+      );
+      _minuteCtrl.value = TextEditingValue(
+        text: _twoDigits(clampedM),
+        selection: TextSelection.collapsed(offset: _twoDigits(clampedM).length),
+      );
+    }
+
+    if (widget.controller.text != formatted) {
+      _syncingFromParent = true;
+      widget.controller.text = formatted;
+      _syncingFromParent = false;
+      widget.onChanged();
+    }
+  }
+
+  void _onHourTextChanged(String val) {
+    if (val.isEmpty) return;
+    final parsed = int.tryParse(val);
+    if (parsed == null) return;
+    if (parsed > 23) {
+      _commitValues(23, int.tryParse(_minuteCtrl.text) ?? 0, formatInputs: true);
+      return;
+    }
+    _commitValues(parsed, int.tryParse(_minuteCtrl.text) ?? 0, formatInputs: false);
+  }
+
+  void _onMinuteTextChanged(String val) {
+    if (val.isEmpty) return;
+    final parsed = int.tryParse(val);
+    if (parsed == null) return;
+    if (parsed > 59) {
+      _commitValues(int.tryParse(_hourCtrl.text) ?? 0, 59, formatInputs: true);
+      return;
+    }
+    _commitValues(int.tryParse(_hourCtrl.text) ?? 0, parsed, formatInputs: false);
+  }
+
+  void _stepHour(int delta) {
+    final currentH = int.tryParse(_hourCtrl.text) ?? 0;
+    final currentM = int.tryParse(_minuteCtrl.text) ?? 0;
+    final nextH = (currentH + delta) % 24;
+    _commitValues(nextH < 0 ? nextH + 24 : nextH, currentM, formatInputs: true);
+  }
+
+  void _stepMinute(int delta) {
+    final currentH = int.tryParse(_hourCtrl.text) ?? 0;
+    final currentM = int.tryParse(_minuteCtrl.text) ?? 0;
+    final nextM = (currentM + delta) % 60;
+    _commitValues(currentH, nextM < 0 ? nextM + 60 : nextM, formatInputs: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const timeStyle = TextStyle(
+      color: Color(0xFF002266),
+      fontSize: 18,
+      fontWeight: FontWeight.w900,
+      fontFamily: 'monospace',
+      fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
+      letterSpacing: 1.5,
+    );
+
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: widget.label,
+        labelStyle: TextStyle(
+          color: widget.labelColor,
+          fontWeight: FontWeight.w800,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: widget.borderColor, width: 2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: widget.navyColor, width: 2.5),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildSegmentBox(
+            controller: _hourCtrl,
+            hint: 'HH',
+            style: timeStyle,
+            onChanged: _onHourTextChanged,
+            onEditingComplete: () => _commitValues(
+              int.tryParse(_hourCtrl.text) ?? 0,
+              int.tryParse(_minuteCtrl.text) ?? 0,
+              formatInputs: true,
+            ),
+            onIncrement: () => _stepHour(1),
+            onDecrement: () => _stepHour(-1),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              ':',
+              style: TextStyle(
+                color: widget.navyColor,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          _buildSegmentBox(
+            controller: _minuteCtrl,
+            hint: 'MM',
+            style: timeStyle,
+            onChanged: _onMinuteTextChanged,
+            onEditingComplete: () => _commitValues(
+              int.tryParse(_hourCtrl.text) ?? 0,
+              int.tryParse(_minuteCtrl.text) ?? 0,
+              formatInputs: true,
+            ),
+            onIncrement: () => _stepMinute(1),
+            onDecrement: () => _stepMinute(-1),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSegmentBox({
+    required TextEditingController controller,
+    required String hint,
+    required TextStyle style,
+    required ValueChanged<String> onChanged,
+    required VoidCallback onEditingComplete,
+    required VoidCallback onIncrement,
+    required VoidCallback onDecrement,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        border: Border.all(color: widget.borderColor, width: 1.5),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      padding: const EdgeInsets.only(left: 8, right: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 34,
+            child: TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 2,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: style,
+              onChanged: onChanged,
+              onEditingComplete: onEditingComplete,
+              onTapOutside: (_) => onEditingComplete(),
+              decoration: InputDecoration(
+                counterText: '',
+                hintText: hint,
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 6),
+              ),
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: onIncrement,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Icon(Icons.arrow_drop_up, size: 16, color: widget.navyColor),
+                ),
+              ),
+              InkWell(
+                onTap: onDecrement,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Icon(Icons.arrow_drop_down, size: 16, color: widget.navyColor),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
