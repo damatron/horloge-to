@@ -36,8 +36,8 @@ class ParametresView extends StatelessWidget {
   static const _cream = Color(0xFFFFF4B8);
   static const _cardCream = Color(0xFFFFFDF7);
   static const _navy = Color(0xFF002266);
-  static const _darkBorder = Color(0xFF2B3A55);
-  static const _subtitleGray = Color(0xFF334155);
+  static const _darkBorder = Color(0xFF1E293B);
+  static const _subtitleGray = Color(0xFF1F2937);
 
   String _formatDays(AlarmModel a) {
     if (a.once) return 'Une seule fois';
@@ -63,7 +63,7 @@ class ParametresView extends StatelessWidget {
             children: [
               // Barre supérieure responsive
               Wrap(
-                spacing: 8,
+                spacing: 12,
                 runSpacing: 8,
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -71,41 +71,36 @@ class ParametresView extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
+                      TextButton(
+                        style: TextButton.styleFrom(
                           foregroundColor: _navy,
-                          side: const BorderSide(color: _navy, width: 2),
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         ),
                         onPressed: onAddAlarm,
                         child: const Text(
-                          '+',
+                          '[ + ]',
                           style: TextStyle(
                             color: _navy,
                             fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
+                      TextButton(
+                        style: TextButton.styleFrom(
                           foregroundColor: _navy,
-                          side: const BorderSide(color: _navy, width: 2.2),
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         ),
                         onPressed: onBackToGrandEcran,
                         child: const Text(
-                          'Grand Écran',
+                          '[ Grand Écran ]',
                           style: TextStyle(
                             color: _navy,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.4,
                           ),
                         ),
                       ),
@@ -115,8 +110,8 @@ class ParametresView extends StatelessWidget {
                     'Système : $stdTimeStr  |  To : $toTimeStr',
                     style: const TextStyle(
                       color: _navy,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
                     ),
                   ),
                 ],
@@ -138,8 +133,8 @@ class ParametresView extends StatelessWidget {
                       'Paramètres Solaires & Consignes',
                       style: TextStyle(
                         color: _navy,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -150,15 +145,17 @@ class ParametresView extends StatelessWidget {
                         Text(
                           'Soleil Lever Réel : $leverReelStr',
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: Colors.black,
                           ),
                         ),
                         Text(
                           'Soleil Coucher Réel : $coucherReelStr',
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: Colors.black,
                           ),
                         ),
                       ],
@@ -172,11 +169,15 @@ class ParametresView extends StatelessWidget {
                             onChanged: (_) => onConsignesChanged(),
                             style: const TextStyle(
                               color: _navy,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
                             ),
                             decoration: const InputDecoration(
                               labelText: 'Consigne Lever (HH:MM)',
-                              labelStyle: TextStyle(color: _subtitleGray),
+                              labelStyle: TextStyle(
+                                color: _subtitleGray,
+                                fontWeight: FontWeight.w700,
+                              ),
                               filled: true,
                               fillColor: Colors.white,
                               isDense: true,
@@ -196,11 +197,15 @@ class ParametresView extends StatelessWidget {
                             onChanged: (_) => onConsignesChanged(),
                             style: const TextStyle(
                               color: _navy,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
                             ),
                             decoration: const InputDecoration(
                               labelText: 'Consigne Coucher (HH:MM)',
-                              labelStyle: TextStyle(color: _subtitleGray),
+                              labelStyle: TextStyle(
+                                color: _subtitleGray,
+                                fontWeight: FontWeight.w700,
+                              ),
                               filled: true,
                               fillColor: Colors.white,
                               isDense: true,
@@ -226,7 +231,11 @@ class ParametresView extends StatelessWidget {
                     ? const Center(
                         child: Text(
                           "Aucune alarme programmée. Cliquez sur '+' pour en ajouter.",
-                          style: TextStyle(color: Colors.black87, fontSize: 14),
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       )
                     : ListView.builder(
@@ -253,23 +262,27 @@ class ParametresView extends StatelessWidget {
                                 '${alarm.time}  -  ${alarm.label}',
                                 style: const TextStyle(
                                   color: _navy,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
                               subtitle: Text(
                                 '${_formatDays(alarm)}  •  [${alarm.type}]',
-                                style: const TextStyle(color: _subtitleGray),
+                                style: const TextStyle(
+                                  color: _subtitleGray,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.edit, color: _navy),
+                                    icon: const Icon(Icons.edit, color: _navy, size: 22),
                                     tooltip: 'Éditer',
                                     onPressed: () => onEditAlarm(idx),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete, color: Color(0xFFD90000)),
+                                    icon: const Icon(Icons.delete, color: Color(0xFFD90000), size: 22),
                                     tooltip: 'Supprimer',
                                     onPressed: () => onDeleteAlarm(idx),
                                   ),
@@ -287,8 +300,8 @@ class ParametresView extends StatelessWidget {
                 'Prochaines Alarmes :',
                 style: TextStyle(
                   color: _navy,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
                 ),
               ),
               const SizedBox(height: 4),
@@ -299,7 +312,11 @@ class ParametresView extends StatelessWidget {
                         .take(3)
                         .map((a) => '• ${a.time} (${a.type}) - ${a.label} [${_formatDays(a)}]')
                         .join('\n'),
-                style: const TextStyle(color: Colors.black87, fontSize: 13),
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
