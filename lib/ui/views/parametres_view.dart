@@ -36,8 +36,8 @@ class ParametresView extends StatelessWidget {
   static const _cream = Color(0xFFFFF4B8);
   static const _cardCream = Color(0xFFFFFDF7);
   static const _navy = Color(0xFF002266);
-  static const _borderGray = Color(0xFF9AA5B4);
-  static const _subtitleGray = Color(0xFF4A5568);
+  static const _darkBorder = Color(0xFF2B3A55);
+  static const _subtitleGray = Color(0xFF334155);
 
   String _formatDays(AlarmModel a) {
     if (a.once) return 'Une seule fois';
@@ -71,14 +71,10 @@ class ParametresView extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
                           foregroundColor: _navy,
-                          disabledBackgroundColor: Colors.white,
-                          disabledForegroundColor: _navy,
-                          surfaceTintColor: Colors.transparent,
-                          elevation: 0,
+                          side: const BorderSide(color: _navy, width: 2),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
@@ -87,18 +83,18 @@ class ParametresView extends StatelessWidget {
                         onPressed: onAddAlarm,
                         child: const Text(
                           '+',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: _navy,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _navy,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: _navy,
-                          disabledForegroundColor: Colors.white,
-                          surfaceTintColor: Colors.transparent,
-                          elevation: 0,
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _navy,
+                          side: const BorderSide(color: _navy, width: 2.2),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
@@ -107,7 +103,10 @@ class ParametresView extends StatelessWidget {
                         onPressed: onBackToGrandEcran,
                         child: const Text(
                           'Grand Écran',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: _navy,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -130,7 +129,7 @@ class ParametresView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: _cardCream,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: _borderGray, width: 1),
+                  border: Border.all(color: _darkBorder, width: 2),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +172,7 @@ class ParametresView extends StatelessWidget {
                             onChanged: (_) => onConsignesChanged(),
                             style: const TextStyle(
                               color: _navy,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                             decoration: const InputDecoration(
                               labelText: 'Consigne Lever (HH:MM)',
@@ -182,10 +181,10 @@ class ParametresView extends StatelessWidget {
                               fillColor: Colors.white,
                               isDense: true,
                               enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _borderGray),
+                                borderSide: BorderSide(color: _darkBorder, width: 2),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _navy, width: 1.5),
+                                borderSide: BorderSide(color: _navy, width: 2.5),
                               ),
                             ),
                           ),
@@ -197,7 +196,7 @@ class ParametresView extends StatelessWidget {
                             onChanged: (_) => onConsignesChanged(),
                             style: const TextStyle(
                               color: _navy,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                             decoration: const InputDecoration(
                               labelText: 'Consigne Coucher (HH:MM)',
@@ -206,10 +205,10 @@ class ParametresView extends StatelessWidget {
                               fillColor: Colors.white,
                               isDense: true,
                               enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _borderGray),
+                                borderSide: BorderSide(color: _darkBorder, width: 2),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: _navy, width: 1.5),
+                                borderSide: BorderSide(color: _navy, width: 2.5),
                               ),
                             ),
                           ),
@@ -240,19 +239,14 @@ class ParametresView extends StatelessWidget {
                             elevation: 1,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
-                              side: const BorderSide(color: Color(0xFFD6DCE5)),
+                              side: const BorderSide(color: _darkBorder, width: 2),
                             ),
                             child: ListTile(
                               leading: Checkbox(
                                 value: alarm.active,
-                                checkColor: Colors.white,
-                                fillColor: WidgetStateProperty.resolveWith((states) {
-                                  if (states.contains(WidgetState.selected)) {
-                                    return _navy;
-                                  }
-                                  return Colors.white;
-                                }),
-                                side: const BorderSide(color: _navy, width: 2),
+                                checkColor: _navy,
+                                activeColor: _navy,
+                                side: const BorderSide(color: _navy, width: 2.2),
                                 onChanged: (val) => onToggleAlarm(idx, val ?? true),
                               ),
                               title: Text(
@@ -288,7 +282,7 @@ class ParametresView extends StatelessWidget {
               ),
 
               // Résumé des prochaines alarmes
-              const Divider(color: _borderGray, thickness: 1),
+              const Divider(color: _darkBorder, thickness: 2),
               const Text(
                 'Prochaines Alarmes :',
                 style: TextStyle(
