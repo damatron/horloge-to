@@ -410,6 +410,3 @@ class _AlarmDialogState extends State<AlarmDialog> {
     );
   }
 }
-```[cite: 15]
-
-Faites le commit sur `lib/ui/widgets/alarm_dialog.dart`, lancez la compilation et testez l'`.exe` : est-ce que les bordures, le texte et les boutons de l'écran d'alarme sont maintenant nets et bien lisibles ?
