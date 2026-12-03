@@ -24,6 +24,9 @@ class _AlarmDialogState extends State<AlarmDialog> {
 
   static const _navy = Color(0xFF002266);
   static const _cream = Color(0xFFFFF4B8);
+  static const _cardCream = Color(0xFFFFFDF7);
+  static const _darkBorder = Color(0xFF1E293B);
+  static const _labelDark = Color(0xFF1F2937);
 
   @override
   void initState() {
@@ -91,12 +94,18 @@ class _AlarmDialogState extends State<AlarmDialog> {
       }
     }
   }
+
   void _submit() {
     final rawTime = _timeCtrl.text.trim();
     final validFormat = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$').hasMatch(rawTime);
     if (!validFormat) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Veuillez entrer une heure valide au format HH:MM (ex: 08:30).')),
+        const SnackBar(
+          content: Text(
+            'Veuillez entrer une heure valide au format HH:MM (ex: 08:30).',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
       );
       return;
     }
@@ -119,195 +128,288 @@ class _AlarmDialogState extends State<AlarmDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.existingAlarm != null;
 
-    return Dialog(
-      backgroundColor: _cream,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 560),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: _cardCream,
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: _navy, width: 2),
+        border: Border.all(color: _navy, width: 2.2),
       ),
-      child: Container(
-        width: 540,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: _cream,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            isEdit ? "Éditer l'alarme" : "Programmer une alarme",
+            style: const TextStyle(
+              color: _navy,
+              fontSize: 21,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            "⚠ ATTENTION : Ne pas utiliser le mode 'Type: To' pour les rendez-vous synchronisés.",
+            style: TextStyle(
+              color: Color(0xFFB90000),
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Text(
-                isEdit ? "Éditer l'alarme" : "Programmer une alarme",
-                style: const TextStyle(color: _navy, fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                "⚠ ATTENTION : Ne pas utiliser le mode 'Type: To' pour les rendez-vous synchronisés.",
-                style: TextStyle(color: Color(0xFFD90000), fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _timeCtrl,
-                      focusNode: _timeFocus,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-                      decoration: InputDecoration(
-                        labelText: 'Heure (HH:MM)',
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          icon: const Icon(Icons.clear, color: _navy),
-                          tooltip: 'Effacer l\'heure',
-                          onPressed: () {
-                            _timeCtrl.clear();
-                            _timeFocus.requestFocus();
-                          },
-                        ),
-                      ),
+              Expanded(
+                child: TextField(
+                  controller: _timeCtrl,
+                  focusNode: _timeFocus,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: _navy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'monospace',
+                    fontFamilyFallback: ['Consolas', 'Courier New', 'monospace'],
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Heure (HH:MM)',
+                    labelStyle: const TextStyle(
+                      color: _labelDark,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    enabledBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: _darkBorder, width: 2),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: _navy, width: 2.5),
+                    ),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.clear, color: _navy, size: 22),
+                      tooltip: 'Effacer l\'heure',
+                      onPressed: () {
+                        _timeCtrl.clear();
+                        _timeFocus.requestFocus();
+                      },
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(Colors.white),
-                      foregroundColor: WidgetStateProperty.all(_navy),
-                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
-                    ),
-                    onPressed: () => setState(() => _type = _type == 'Standard' ? 'To' : 'Standard'),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text('Type : $_type', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _labelCtrl,
-                style: const TextStyle(color: Colors.black),
-                decoration: const InputDecoration(
-                  labelText: 'Description / Nom',
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _soundCtrl,
-                      style: const TextStyle(color: Colors.black),
-                      decoration: const InputDecoration(
-                        labelText: 'Fichier Sonnerie (.mp3, .wav, .ogg)',
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(Colors.white),
-                      foregroundColor: WidgetStateProperty.all(_navy),
-                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
-                    ),
-                    onPressed: _pickAudioFile,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text('Parcourir...'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                style: ButtonStyle(
-                  backgroundColor: WidgetStateProperty.all(Colors.white),
-                  foregroundColor: WidgetStateProperty.all(_navy),
-                  surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+              const SizedBox(width: 12),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _navy,
+                  side: const BorderSide(color: _navy, width: 2.2),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 ),
-                onPressed: () => setState(() {
-                  _duration = _duration == 'Arrêt après 20 sec'
-                      ? 'Sonnerie continue'
-                      : 'Arrêt après 20 sec';
-                }),
-                child: Text('Mode : $_duration', style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-              const SizedBox(height: 12),
-              CheckboxListTile(
-                title: const Text('Une seule fois', style: TextStyle(color: _navy, fontWeight: FontWeight.bold)),
-                value: _once,
-                activeColor: _navy,
-                side: const BorderSide(color: _navy, width: 2),
-                controlAffinity: ListTileControlAffinity.leading,
-                onChanged: (val) {
-                  setState(() {
-                    _once = val ?? true;
-                    if (_once) {
-                      _days.updateAll((_, __) => false);
-                    }
-                  });
-                },
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: _days.keys.map((day) {
-                  final isSelected = _days[day] ?? false;
-                  return FilterChip(
-                    label: Text(day),
-                    selected: isSelected,
-                    backgroundColor: Colors.white,
-                    selectedColor: _navy,
-                    surfaceTintColor: Colors.transparent,
-                    side: const BorderSide(color: _navy),
-                    checkmarkColor: Colors.white,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : _navy,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    onSelected: (selected) {
-                      setState(() {
-                        _days[day] = selected;
-                        _once = !_days.values.any((v) => v);
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Annuler', style: TextStyle(color: _navy, fontWeight: FontWeight.bold)),
+                onPressed: () =>
+                    setState(() => _type = _type == 'Standard' ? 'To' : 'Standard'),
+                child: Text(
+                  'Type : $_type',
+                  style: const TextStyle(
+                    color: _navy,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(_navy),
-                      foregroundColor: WidgetStateProperty.all(Colors.white),
-                      surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
-                    ),
-                    onPressed: _submit,
-                    child: Text(isEdit ? 'Enregistrer' : 'OK'),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _labelCtrl,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+            decoration: const InputDecoration(
+              labelText: 'Description / Nom',
+              labelStyle: TextStyle(
+                color: _labelDark,
+                fontWeight: FontWeight.w800,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: _darkBorder, width: 2),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: _navy, width: 2.5),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _soundCtrl,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Fichier Sonnerie (.mp3, .wav, .ogg)',
+                    labelStyle: TextStyle(
+                      color: _labelDark,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: _darkBorder, width: 2),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: _navy, width: 2.5),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _navy,
+                  side: const BorderSide(color: _navy, width: 2.2),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                ),
+                onPressed: _pickAudioFile,
+                child: const Text(
+                  'Parcourir...',
+                  style: TextStyle(
+                    color: _navy,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _navy,
+              side: const BorderSide(color: _navy, width: 2.2),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            ),
+            onPressed: () => setState(() {
+              _duration = _duration == 'Arrêt après 20 sec'
+                  ? 'Sonnerie continue'
+                  : 'Arrêt après 20 sec';
+            }),
+            child: Text(
+              'Mode : $_duration',
+              style: const TextStyle(
+                color: _navy,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          CheckboxListTile(
+            title: const Text(
+              'Une seule fois',
+              style: TextStyle(
+                color: _navy,
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            value: _once,
+            checkColor: _navy,
+            activeColor: _navy,
+            side: const BorderSide(color: _navy, width: 2.2),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+            onChanged: (val) {
+              setState(() {
+                _once = val ?? true;
+                if (_once) {
+                  _days.updateAll((_, __) => false);
+                }
+              });
+            },
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _days.keys.map((day) {
+              final isSelected = _days[day] ?? false;
+              return OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: isSelected ? _cream : Colors.white,
+                  foregroundColor: _navy,
+                  side: BorderSide(
+                    color: _navy,
+                    width: isSelected ? 2.5 : 1.8,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                onPressed: () {
+                  setState(() {
+                    _days[day] = !isSelected;
+                    _once = !_days.values.any((v) => v);
+                  });
+                },
+                child: Text(
+                  isSelected ? '✓ $day' : day,
+                  style: const TextStyle(
+                    color: _navy,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _navy,
+                  side: const BorderSide(color: _darkBorder, width: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text(
+                  'Annuler',
+                  style: TextStyle(
+                    color: _navy,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _navy,
+                  side: const BorderSide(color: _navy, width: 2.5),
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                ),
+                onPressed: _submit,
+                child: Text(
+                  isEdit ? 'Enregistrer' : 'OK',
+                  style: const TextStyle(
+                    color: _navy,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
+```[cite: 15]
+
+Faites le commit sur `lib/ui/widgets/alarm_dialog.dart`, lancez la compilation et testez l'`.exe` : est-ce que les bordures, le texte et les boutons de l'écran d'alarme sont maintenant nets et bien lisibles ?
