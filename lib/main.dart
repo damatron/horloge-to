@@ -221,9 +221,21 @@ class _HorlogeHomePageState extends State<HorlogeHomePage> {
   }
 
   Future<void> _addAlarm() async {
-    final result = await showDialog<AlarmModel>(
-      context: context,
-      builder: (ctx) => const AlarmDialog(),
+    final result = await Navigator.of(context).push<AlarmModel>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (ctx) => const Scaffold(
+          backgroundColor: Color(0xFFFFF4B8),
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: AlarmDialog(),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
     if (result == null) return;
     setState(() {
@@ -234,9 +246,21 @@ class _HorlogeHomePageState extends State<HorlogeHomePage> {
 
   Future<void> _editAlarm(int index) async {
     if (index < 0 || index >= _alarms.length) return;
-    final result = await showDialog<AlarmModel>(
-      context: context,
-      builder: (ctx) => AlarmDialog(existingAlarm: _alarms[index]),
+    final result = await Navigator.of(context).push<AlarmModel>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (ctx) => Scaffold(
+          backgroundColor: const Color(0xFFFFF4B8),
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: AlarmDialog(existingAlarm: _alarms[index]),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
     if (result == null) return;
     setState(() {
