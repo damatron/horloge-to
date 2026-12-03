@@ -34,11 +34,17 @@ class ParametresView extends StatelessWidget {
   });
 
   static const _cream = Color(0xFFFFF4B8);
+  static const _cardCream = Color(0xFFFFFDF7);
   static const _navy = Color(0xFF002266);
+  static const _borderGray = Color(0xFF9AA5B4);
+  static const _subtitleGray = Color(0xFF4A5568);
 
   String _formatDays(AlarmModel a) {
     if (a.once) return 'Une seule fois';
-    final activeDays = a.days.entries.where((e) => e.value).map((e) => e.key.substring(0, 3)).toList();
+    final activeDays = a.days.entries
+        .where((e) => e.value)
+        .map((e) => e.key.substring(0, 3))
+        .toList();
     if (activeDays.length == 7) return 'Tous les jours';
     return activeDays.isEmpty ? 'Aucun jour' : activeDays.join(', ');
   }
@@ -66,29 +72,53 @@ class ParametresView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all(Colors.white),
-                          foregroundColor: WidgetStateProperty.all(_navy),
-                          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: _navy,
+                          disabledBackgroundColor: Colors.white,
+                          disabledForegroundColor: _navy,
+                          surfaceTintColor: Colors.transparent,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
                         ),
                         onPressed: onAddAlarm,
-                        child: const Text('+', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          '+',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all(_navy),
-                          foregroundColor: WidgetStateProperty.all(Colors.white),
-                          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _navy,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: _navy,
+                          disabledForegroundColor: Colors.white,
+                          surfaceTintColor: Colors.transparent,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
                         ),
                         onPressed: onBackToGrandEcran,
-                        child: const Text('Grand Écran', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Grand Écran',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
                   Text(
                     'Système : $stdTimeStr  |  To : $toTimeStr',
-                    style: const TextStyle(color: _navy, fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(
+                      color: _navy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
@@ -96,43 +126,67 @@ class ParametresView extends StatelessWidget {
 
               // Bloc Paramètres Solaires & Consignes
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.75),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _navy.withValues(alpha: 0.35)),
+                  color: _cardCream,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _borderGray, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Paramètres Solaires & Consignes',
-                      style: TextStyle(color: _navy, fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        color: _navy,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 24,
                       runSpacing: 8,
                       children: [
-                        Text('Soleil Lever Réel : $leverReelStr',
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
-                        Text('Soleil Coucher Réel : $coucherReelStr',
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+                        Text(
+                          'Soleil Lever Réel : $leverReelStr',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        Text(
+                          'Soleil Coucher Réel : $coucherReelStr',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
                           child: TextField(
                             controller: consigneLeverCtrl,
                             onChanged: (_) => onConsignesChanged(),
+                            style: const TextStyle(
+                              color: _navy,
+                              fontWeight: FontWeight.w500,
+                            ),
                             decoration: const InputDecoration(
                               labelText: 'Consigne Lever (HH:MM)',
+                              labelStyle: TextStyle(color: _subtitleGray),
                               filled: true,
                               fillColor: Colors.white,
                               isDense: true,
-                              border: OutlineInputBorder(),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _borderGray),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _navy, width: 1.5),
+                              ),
                             ),
                           ),
                         ),
@@ -141,12 +195,22 @@ class ParametresView extends StatelessWidget {
                           child: TextField(
                             controller: consigneCoucherCtrl,
                             onChanged: (_) => onConsignesChanged(),
+                            style: const TextStyle(
+                              color: _navy,
+                              fontWeight: FontWeight.w500,
+                            ),
                             decoration: const InputDecoration(
                               labelText: 'Consigne Coucher (HH:MM)',
+                              labelStyle: TextStyle(color: _subtitleGray),
                               filled: true,
                               fillColor: Colors.white,
                               isDense: true,
-                              border: OutlineInputBorder(),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _borderGray),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _navy, width: 1.5),
+                              ),
                             ),
                           ),
                         ),
@@ -171,20 +235,37 @@ class ParametresView extends StatelessWidget {
                         itemBuilder: (context, idx) {
                           final alarm = alarms[idx];
                           return Card(
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: Colors.white,
                             surfaceTintColor: Colors.transparent,
+                            elevation: 1,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: const BorderSide(color: Color(0xFFD6DCE5)),
+                            ),
                             child: ListTile(
                               leading: Checkbox(
                                 value: alarm.active,
-                                activeColor: _navy,
+                                checkColor: Colors.white,
+                                fillColor: WidgetStateProperty.resolveWith((states) {
+                                  if (states.contains(WidgetState.selected)) {
+                                    return _navy;
+                                  }
+                                  return Colors.white;
+                                }),
                                 side: const BorderSide(color: _navy, width: 2),
                                 onChanged: (val) => onToggleAlarm(idx, val ?? true),
                               ),
                               title: Text(
                                 '${alarm.time}  -  ${alarm.label}',
-                                style: const TextStyle(color: _navy, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  color: _navy,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              subtitle: Text('${_formatDays(alarm)}  •  [${alarm.type}]'),
+                              subtitle: Text(
+                                '${_formatDays(alarm)}  •  [${alarm.type}]',
+                                style: const TextStyle(color: _subtitleGray),
+                              ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -207,10 +288,14 @@ class ParametresView extends StatelessWidget {
               ),
 
               // Résumé des prochaines alarmes
-              const Divider(color: _navy),
+              const Divider(color: _borderGray, thickness: 1),
               const Text(
                 'Prochaines Alarmes :',
-                style: TextStyle(color: _navy, fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(
+                  color: _navy,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
