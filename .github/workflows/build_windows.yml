@@ -35,9 +35,3 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
-```[cite: 18]
-
-### Ce qu'il faut savoir après l'ajout de ce job
-* Les deux jobs (`build-windows` et `build-ios`) s'exécuteront en parallèle à chaque `push` sur `main` ou lancement manuel (`workflow_dispatch`)[cite: 18].
-* `flutter build ios --release --no-codesign` vérifie que le projet compile côté Dart, CocoaPods et Xcode sans exiger de certificat de signature Apple.
-* Si vous souhaitez qu'une erreur éventuelle sur `build-ios` n'empêche pas la livraison de votre `.exe` Windows (ou l'inverse), dites-le-moi et on ajustera l'enchaînement des jobs.
