@@ -1,4 +1,4 @@
- import 'dart:io';
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../models/alarm_model.dart';
@@ -16,6 +16,8 @@ class _AlarmDialogState extends State<AlarmDialog> {
   late final TextEditingController _timeCtrl;
   late final TextEditingController _labelCtrl;
   late final TextEditingController _soundCtrl;
+  late final FocusNode _labelFocus;
+  late final FocusNode _soundFocus;
   late int _hour;
   late int _minute;
   late String _type;
@@ -39,6 +41,8 @@ class _AlarmDialogState extends State<AlarmDialog> {
     _timeCtrl = TextEditingController(text: _formatHHMM(_hour, _minute));
     _labelCtrl = TextEditingController(text: a?.label ?? 'Mon alarme');
     _soundCtrl = TextEditingController(text: a?.sound ?? '');
+    _labelFocus = FocusNode();
+    _soundFocus = FocusNode();
     _type = a?.type ?? 'Standard';
     _duration = a?.duration ?? 'Arrêt après 20 sec';
     _once = a?.once ?? true;
@@ -47,6 +51,8 @@ class _AlarmDialogState extends State<AlarmDialog> {
 
   @override
   void dispose() {
+    _labelFocus.dispose();
+    _soundFocus.dispose();
     _timeCtrl.dispose();
     _labelCtrl.dispose();
     _soundCtrl.dispose();
@@ -264,9 +270,14 @@ class _AlarmDialogState extends State<AlarmDialog> {
           ),
           const SizedBox(height: 12),
 
-          // Description / Nom
+          // Description / Nom avec curseur bien visible
           TextField(
             controller: _labelCtrl,
+            focusNode: _labelFocus,
+            cursorColor: _navy,
+            cursorWidth: 3,
+            cursorHeight: 22,
+            showCursor: true,
             style: const TextStyle(
               color: _navy,
               fontSize: 16,
@@ -284,12 +295,15 @@ class _AlarmDialogState extends State<AlarmDialog> {
                 borderSide: BorderSide(color: _darkBorder, width: 2.2),
               ),
               focusedBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: _navy, width: 2.8),
+                borderSide: BorderSide(color: _navy, width: 3),
               ),
               suffixIcon: IconButton(
                 icon: const Icon(Icons.clear, color: _navy, size: 20),
                 tooltip: 'Effacer le nom',
-                onPressed: () => setState(() => _labelCtrl.clear()),
+                onPressed: () {
+                  _labelCtrl.clear();
+                  _labelFocus.requestFocus();
+                },
               ),
             ),
           ),
@@ -301,6 +315,11 @@ class _AlarmDialogState extends State<AlarmDialog> {
               Expanded(
                 child: TextField(
                   controller: _soundCtrl,
+                  focusNode: _soundFocus,
+                  cursorColor: _navy,
+                  cursorWidth: 3,
+                  cursorHeight: 20,
+                  showCursor: true,
                   style: const TextStyle(
                     color: Colors.black,
                     fontSize: 14,
@@ -318,7 +337,7 @@ class _AlarmDialogState extends State<AlarmDialog> {
                       borderSide: BorderSide(color: _darkBorder, width: 2),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: _navy, width: 2.5),
+                      borderSide: BorderSide(color: _navy, width: 2.8),
                     ),
                   ),
                 ),
